@@ -10,6 +10,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
@@ -76,15 +79,98 @@ class BluetoothForegroundService : Service() {
 
                         if (audioPath.isNotEmpty()) {
 
-                            mediaPlayer = MediaPlayer()
+                            val audioManager =
+                                getSystemService(
+                                    Context.AUDIO_SERVICE
+                                ) as AudioManager
 
-                            mediaPlayer.setDataSource(
-                                audioPath
-                            )
+                            val focusRequest =
+                                if (Build.VERSION.SDK_INT >=
+                                    Build.VERSION_CODES.O
+                                ) {
 
-                            mediaPlayer.prepare()
+                                    AudioFocusRequest
+                                        .Builder(
+                                            AudioManager
+                                                .AUDIOFOCUS_GAIN_TRANSIENT
+                                        )
+                                        .setAudioAttributes(
 
-                            mediaPlayer.start()
+                                            AudioAttributes
+                                                .Builder()
+                                                .setUsage(
+                                                    AudioAttributes
+                                                        .USAGE_MEDIA
+                                                )
+                                                .setContentType(
+                                                    AudioAttributes
+                                                        .CONTENT_TYPE_MUSIC
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+
+                                } else {
+                                    null
+                                }
+
+                            val focusResult =
+                                if (Build.VERSION.SDK_INT >=
+                                    Build.VERSION_CODES.O
+                                ) {
+
+                                    audioManager.requestAudioFocus(
+                                        focusRequest!!
+                                    )
+
+                                } else {
+
+                                    audioManager.requestAudioFocus(
+                                        null,
+                                        AudioManager.STREAM_MUSIC,
+                                        AudioManager
+                                            .AUDIOFOCUS_GAIN_TRANSIENT
+                                    )
+                                }
+
+                            if (focusResult ==
+                                AudioManager
+                                    .AUDIOFOCUS_REQUEST_GRANTED
+                            ) {
+
+                                mediaPlayer =
+                                    MediaPlayer()
+
+                                mediaPlayer.setDataSource(
+                                    audioPath
+                                )
+
+                                mediaPlayer.prepare()
+
+                                mediaPlayer.start()
+
+                                mediaPlayer.setOnCompletionListener {
+
+                                    if (Build.VERSION.SDK_INT >=
+                                        Build.VERSION_CODES.O
+                                    ) {
+
+                                        audioManager
+                                            .abandonAudioFocusRequest(
+                                                focusRequest!!
+                                            )
+
+                                    } else {
+
+                                        audioManager
+                                            .abandonAudioFocus(
+                                                null
+                                            )
+                                    }
+
+                                    mediaPlayer.release()
+                                }
+                            }
                         }
 
                     }, delaySeconds * 1000)
@@ -93,6 +179,7 @@ class BluetoothForegroundService : Service() {
         }
 
     override fun onCreate() {
+
         super.onCreate()
 
         Toast.makeText(
@@ -185,6 +272,7 @@ class BluetoothForegroundService : Service() {
     }
 
     override fun onDestroy() {
+
         super.onDestroy()
 
         unregisterReceiver(
@@ -195,6 +283,7 @@ class BluetoothForegroundService : Service() {
     override fun onBind(
         intent: Intent?
     ): IBinder? {
+
         return null
     }
 

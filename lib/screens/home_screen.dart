@@ -1,3 +1,5 @@
+// lib/screens/home_screen.dart
+
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
@@ -8,7 +10,10 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+
+  const HomeScreen({
+    super.key,
+  });
 
   @override
   State<HomeScreen> createState() =>
@@ -28,6 +33,7 @@ class _HomeScreenState
 
   @override
   void initState() {
+
     super.initState();
 
     platform.setMethodCallHandler(
@@ -67,7 +73,9 @@ class _HomeScreenState
       );
 
       setState(() {
-        connectedDevice = deviceName;
+
+        connectedDevice =
+            deviceName;
       });
 
     } catch (e) {
@@ -78,8 +86,10 @@ class _HomeScreenState
     }
   }
 
-  Future<void> _handleBluetoothEvents(
-      MethodCall call) async {
+  Future<void>
+      _handleBluetoothEvents(
+    MethodCall call,
+  ) async {
 
     if (call.method ==
         "bluetoothConnected") {
@@ -88,9 +98,47 @@ class _HomeScreenState
           call.arguments;
 
       setState(() {
-        connectedDevice = deviceName;
+
+        connectedDevice =
+            deviceName;
       });
     }
+  }
+
+  Widget buildSectionTitle({
+    required IconData icon,
+    required String title,
+  }) {
+
+    return Row(
+
+      children: [
+
+        Icon(
+          icon,
+          color:
+              Colors.cyanAccent,
+          size: 24,
+        ),
+
+        const SizedBox(
+          width: 12,
+        ),
+
+        Text(
+
+          title,
+
+          style: const TextStyle(
+
+            fontSize: 18,
+
+            fontWeight:
+                FontWeight.bold,
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -104,268 +152,461 @@ class _HomeScreenState
     return Scaffold(
 
       appBar: AppBar(
-        title: const Text(
-          "Tata Airlines",
+
+        title: const Column(
+
+          children: [
+
+            Text(
+              "Tata Airlines",
+            ),
+
+            SizedBox(height: 4),
+
+            Text(
+
+              "Drive Connected",
+
+              style: TextStyle(
+
+                fontSize: 12,
+
+                color:
+                    Colors.white60,
+
+                fontWeight:
+                    FontWeight.w400,
+              ),
+            ),
+          ],
         ),
-        centerTitle: true,
       ),
 
       body: SingleChildScrollView(
-        child: Padding(
-          padding:
-              const EdgeInsets.all(20),
 
-          child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+        padding:
+            const EdgeInsets.all(
+          20,
+        ),
 
-            children: [
+        child: Column(
 
-              Card(
-                child: Padding(
-                  padding:
-                      const EdgeInsets.all(20),
+          crossAxisAlignment:
+              CrossAxisAlignment
+                  .start,
 
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment
-                            .start,
+          children: [
 
-                    children: [
+            /// CONNECTED DEVICE CARD
 
-                      const Text(
-                        "Connected Device",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight:
-                              FontWeight.bold,
+            Card(
+
+              child: Padding(
+
+                padding:
+                    const EdgeInsets.all(
+                  24,
+                ),
+
+                child: Column(
+
+                  crossAxisAlignment:
+                      CrossAxisAlignment
+                          .start,
+
+                  children: [
+
+                    buildSectionTitle(
+
+                      icon: Icons
+                          .bluetooth_rounded,
+
+                      title:
+                          "Connected Device",
+                    ),
+
+                    const SizedBox(
+                      height: 24,
+                    ),
+
+                    Container(
+
+                      padding:
+                          const EdgeInsets
+                              .all(18),
+
+                      decoration:
+                          BoxDecoration(
+
+                        color:
+                            Colors.white
+                                .withOpacity(
+                          0.05,
+                        ),
+
+                        borderRadius:
+                            BorderRadius
+                                .circular(
+                          18,
                         ),
                       ),
 
-                      const SizedBox(
-                        height: 10,
-                      ),
+                      child: Row(
 
-                      Text(
-                        connectedDevice,
-                        style:
-                            const TextStyle(
-                          fontSize: 16,
-                        ),
-                      ),
+                        children: [
 
-                      const SizedBox(
-                        height: 20,
-                      ),
+                          const Icon(
 
-                      SizedBox(
-                        width:
-                            double.infinity,
-                        height: 50,
+                            Icons.headphones_rounded,
+
+                            color:
+                                Colors.white70,
+                          ),
+
+                          const SizedBox(
+                            width: 12,
+                          ),
+
+                          Expanded(
+
+                            child: Text(
+
+                              connectedDevice,
+
+                              style:
+                                  const TextStyle(
+
+                                fontSize:
+                                    16,
+
+                                fontWeight:
+                                    FontWeight
+                                        .w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(
+                      height: 24,
+                    ),
+
+                    SizedBox(
+
+                      width:
+                          double.infinity,
+
+                      height: 56,
+
+                      child:
+                          ElevatedButton(
+
+                        onPressed:
+                            connectedDevice ==
+                                    "No Device Connected"
+                                ? null
+                                : () async {
+
+                                    await provider
+                                        .setSelectedDevice(
+                                      connectedDevice,
+                                    );
+                                  },
 
                         child:
-                            ElevatedButton(
-                          onPressed:
-                              connectedDevice ==
-                                      "No Device Connected"
-                                  ? null
-                                  : () async {
-
-                                      await provider
-                                          .setSelectedDevice(
-                                        connectedDevice,
-                                      );
-                                    },
-
-                          child: const Text(
-                            "SET AS TRIGGER DEVICE",
-                          ),
+                            const Text(
+                          "SET AS TRIGGER DEVICE",
                         ),
                       ),
+                    ),
 
-                      const SizedBox(
-                        height: 20,
+                    const SizedBox(
+                      height: 28,
+                    ),
+
+                    buildSectionTitle(
+
+                      icon:
+                          Icons.route_rounded,
+
+                      title:
+                          "Trigger Device",
+                    ),
+
+                    const SizedBox(
+                      height: 20,
+                    ),
+
+                    Text(
+
+                      provider.selectedDevice
+                              .isEmpty
+                          ? "No Trigger Device Selected"
+                          : provider
+                              .selectedDevice,
+
+                      style:
+                          const TextStyle(
+
+                        fontSize: 16,
+
+                        color:
+                            Colors.white70,
                       ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
 
-                      const Text(
-                        "Selected Trigger Device",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight:
-                              FontWeight.bold,
-                        ),
-                      ),
+            const SizedBox(
+              height: 28,
+            ),
 
-                      const SizedBox(
-                        height: 10,
-                      ),
+            /// DELAY CARD
 
-                      Text(
-                        provider
-                                .selectedDevice
-                                .isEmpty
-                            ? "No Device Selected"
-                            : provider
-                                .selectedDevice,
+            Card(
+
+              child: Padding(
+
+                padding:
+                    const EdgeInsets.all(
+                  24,
+                ),
+
+                child: Column(
+
+                  crossAxisAlignment:
+                      CrossAxisAlignment
+                          .start,
+
+                  children: [
+
+                    buildSectionTitle(
+
+                      icon:
+                          Icons.timer_rounded,
+
+                      title:
+                          "Playback Delay",
+                    ),
+
+                    const SizedBox(
+                      height: 24,
+                    ),
+
+                    Center(
+
+                      child: Text(
+
+                        "${provider.delaySeconds.toInt()}s",
 
                         style:
                             const TextStyle(
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
 
-              const SizedBox(height: 20),
+                          fontSize: 44,
 
-              Card(
-                child: Padding(
-                  padding:
-                      const EdgeInsets.all(20),
-
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment
-                            .start,
-
-                    children: [
-
-                      const Text(
-                        "Playback Delay",
-                        style: TextStyle(
-                          fontSize: 18,
                           fontWeight:
                               FontWeight.bold,
+
+                          color:
+                              Colors.cyanAccent,
+                        ),
+                      ),
+                    ),
+
+                    Slider(
+
+                      value:
+                          provider.delaySeconds,
+
+                      min: 0,
+
+                      max: 30,
+
+                      divisions: 30,
+
+                      onChanged:
+                          (value) {
+
+                        provider
+                            .updateDelay(
+                          value,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(
+              height: 28,
+            ),
+
+            /// AUDIO CARD
+
+            Card(
+
+              child: Padding(
+
+                padding:
+                    const EdgeInsets.all(
+                  24,
+                ),
+
+                child: Column(
+
+                  crossAxisAlignment:
+                      CrossAxisAlignment
+                          .start,
+
+                  children: [
+
+                    buildSectionTitle(
+
+                      icon:
+                          Icons.music_note_rounded,
+
+                      title:
+                          "Welcome Audio",
+                    ),
+
+                    const SizedBox(
+                      height: 24,
+                    ),
+
+                    Container(
+
+                      padding:
+                          const EdgeInsets
+                              .all(18),
+
+                      decoration:
+                          BoxDecoration(
+
+                        color:
+                            Colors.white
+                                .withOpacity(
+                          0.05,
+                        ),
+
+                        borderRadius:
+                            BorderRadius
+                                .circular(
+                          18,
                         ),
                       ),
 
-                      const SizedBox(
-                        height: 20,
+                      child: Row(
+
+                        children: [
+
+                          const Icon(
+
+                            Icons
+                                .audio_file_rounded,
+
+                            color:
+                                Colors.white70,
+                          ),
+
+                          const SizedBox(
+                            width: 12,
+                          ),
+
+                          Expanded(
+
+                            child: Text(
+
+                              provider
+                                      .selectedAudioPath
+                                      .isEmpty
+                                  ? "No Audio Selected"
+                                  : provider
+                                      .selectedAudioPath,
+
+                              maxLines: 2,
+
+                              overflow:
+                                  TextOverflow
+                                      .ellipsis,
+
+                              style:
+                                  const TextStyle(
+
+                                fontSize:
+                                    14,
+
+                                color:
+                                    Colors.white70,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
 
-                      Slider(
-                        value: provider
-                            .delaySeconds,
+                    const SizedBox(
+                      height: 24,
+                    ),
 
-                        min: 0,
-                        max: 30,
-                        divisions: 30,
+                    SizedBox(
 
-                        label:
-                            "${provider.delaySeconds.toInt()} sec",
+                      width:
+                          double.infinity,
 
-                        onChanged:
-                            (value) {
+                      height: 56,
 
-                          provider
-                              .updateDelay(
-                            value,
+                      child:
+                          ElevatedButton(
+
+                        onPressed:
+                            () async {
+
+                          FilePickerResult?
+                              result =
+                              await FilePicker
+                                  .platform
+                                  .pickFiles(
+                            type:
+                                FileType
+                                    .audio,
                           );
+
+                          if (result !=
+                              null) {
+
+                            final path =
+                                result
+                                    .files
+                                    .single
+                                    .path!;
+
+                            await provider
+                                .setAudioPath(
+                              path,
+                            );
+                          }
                         },
-                      ),
-
-                      Text(
-                        "${provider.delaySeconds.toInt()} seconds",
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              Card(
-                child: Padding(
-                  padding:
-                      const EdgeInsets.all(20),
-
-                  child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment
-                            .start,
-
-                    children: [
-
-                      const Text(
-                        "Selected Audio",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight:
-                              FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(
-                        height: 10,
-                      ),
-
-                      Text(
-                        provider
-                                .selectedAudioPath
-                                .isEmpty
-                            ? "No Audio Selected"
-                            : provider
-                                .selectedAudioPath,
-
-                        maxLines: 2,
-                        overflow:
-                            TextOverflow
-                                .ellipsis,
-                      ),
-
-                      const SizedBox(
-                        height: 20,
-                      ),
-
-                      SizedBox(
-                        width:
-                            double.infinity,
-                        height: 50,
 
                         child:
-                            ElevatedButton(
-                          onPressed:
-                              () async {
-
-                            FilePickerResult?
-                                result =
-                                await FilePicker
-                                    .platform
-                                    .pickFiles(
-                              type:
-                                  FileType
-                                      .audio,
-                            );
-
-                            if (result !=
-                                null) {
-
-                              final path =
-                                  result
-                                      .files
-                                      .single
-                                      .path!;
-
-                              await provider
-                                  .setAudioPath(
-                                path,
-                              );
-                            }
-                          },
-
-                          child: const Text(
-                            "SELECT AUDIO",
-                          ),
+                            const Text(
+                          "SELECT AUDIO",
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+
+            const SizedBox(
+              height: 40,
+            ),
+          ],
         ),
       ),
     );
