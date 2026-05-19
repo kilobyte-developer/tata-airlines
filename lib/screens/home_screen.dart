@@ -1,11 +1,11 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/app_provider.dart';
-import '../services/audio_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -87,22 +87,9 @@ class _HomeScreenState
       final String deviceName =
           call.arguments;
 
-      final provider =
-          Provider.of<AppProvider>(
-        context,
-        listen: false,
-      );
-
       setState(() {
         connectedDevice = deviceName;
       });
-
-      if (deviceName !=
-          provider.selectedDevice) {
-        return;
-      }
-
-      
     }
   }
 
@@ -123,196 +110,262 @@ class _HomeScreenState
         centerTitle: true,
       ),
 
-      body: Padding(
-        padding:
-            const EdgeInsets.all(20),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding:
+              const EdgeInsets.all(20),
 
-        child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
 
-          children: [
+            children: [
 
-            Card(
-              child: Padding(
-                padding:
-                    const EdgeInsets.all(20),
+              Card(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.all(20),
 
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment
+                            .start,
 
-                  children: [
+                    children: [
 
-                    const Text(
-                      "Connected Device",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight:
-                            FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      height: 10,
-                    ),
-
-                    Text(
-                      connectedDevice,
-                      style:
-                          const TextStyle(
-                        fontSize: 16,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      height: 20,
-                    ),
-
-                    SizedBox(
-                      width:
-                          double.infinity,
-                      height: 50,
-
-                      child:
-                          ElevatedButton(
-                        onPressed:
-                            connectedDevice ==
-                                    "No Device Connected"
-                                ? null
-                                : () async {
-
-                                    await provider
-                                        .setSelectedDevice(
-                                      connectedDevice,
-                                    );
-                                  },
-
-                        child: const Text(
-                          "SET AS TRIGGER DEVICE",
+                      const Text(
+                        "Connected Device",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight:
+                              FontWeight.bold,
                         ),
                       ),
-                    ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
-
-                    const Text(
-                      "Selected Trigger Device",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight:
-                            FontWeight.bold,
+                      const SizedBox(
+                        height: 10,
                       ),
-                    ),
 
-                    const SizedBox(
-                      height: 10,
-                    ),
-
-                    Text(
-                      provider
-                              .selectedDevice
-                              .isEmpty
-                          ? "No Device Selected"
-                          : provider
-                              .selectedDevice,
-
-                      style:
-                          const TextStyle(
-                        fontSize: 16,
+                      Text(
+                        connectedDevice,
+                        style:
+                            const TextStyle(
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
 
-            const SizedBox(height: 20),
-
-            Card(
-              child: Padding(
-                padding:
-                    const EdgeInsets.all(20),
-
-                child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment
-                          .start,
-
-                  children: [
-
-                    const Text(
-                      "Playback Delay",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight:
-                            FontWeight.bold,
+                      const SizedBox(
+                        height: 20,
                       ),
-                    ),
 
-                    const SizedBox(
-                      height: 20,
-                    ),
+                      SizedBox(
+                        width:
+                            double.infinity,
+                        height: 50,
 
-                    Slider(
-                      value: provider
-                          .delaySeconds,
+                        child:
+                            ElevatedButton(
+                          onPressed:
+                              connectedDevice ==
+                                      "No Device Connected"
+                                  ? null
+                                  : () async {
 
-                      min: 0,
-                      max: 30,
-                      divisions: 30,
+                                      await provider
+                                          .setSelectedDevice(
+                                        connectedDevice,
+                                      );
+                                    },
 
-                      label:
-                          "${provider.delaySeconds.toInt()} sec",
+                          child: const Text(
+                            "SET AS TRIGGER DEVICE",
+                          ),
+                        ),
+                      ),
 
-                      onChanged:
-                          (value) {
+                      const SizedBox(
+                        height: 20,
+                      ),
 
+                      const Text(
+                        "Selected Trigger Device",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        height: 10,
+                      ),
+
+                      Text(
                         provider
-                            .updateDelay(
-                          value,
-                        );
-                      },
-                    ),
+                                .selectedDevice
+                                .isEmpty
+                            ? "No Device Selected"
+                            : provider
+                                .selectedDevice,
 
-                    Text(
-                      "${provider.delaySeconds.toInt()} seconds",
-                    ),
-                  ],
+                        style:
+                            const TextStyle(
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-            SizedBox(
-              width: double.infinity,
-              height: 55,
+              Card(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.all(20),
 
-              child: ElevatedButton(
-                onPressed: () async {
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment
+                            .start,
 
-                  await Future.delayed(
-                    Duration(
-                      seconds: provider
-                          .delaySeconds
-                          .toInt(),
-                    ),
-                  );
+                    children: [
 
-                  await AudioService
-                      .playWelcomeAudio();
-                },
+                      const Text(
+                        "Playback Delay",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
 
-                child: const Text(
-                  "TEST PLAYBACK",
+                      const SizedBox(
+                        height: 20,
+                      ),
+
+                      Slider(
+                        value: provider
+                            .delaySeconds,
+
+                        min: 0,
+                        max: 30,
+                        divisions: 30,
+
+                        label:
+                            "${provider.delaySeconds.toInt()} sec",
+
+                        onChanged:
+                            (value) {
+
+                          provider
+                              .updateDelay(
+                            value,
+                          );
+                        },
+                      ),
+
+                      Text(
+                        "${provider.delaySeconds.toInt()} seconds",
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+
+              const SizedBox(height: 20),
+
+              Card(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.all(20),
+
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment
+                            .start,
+
+                    children: [
+
+                      const Text(
+                        "Selected Audio",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight:
+                              FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(
+                        height: 10,
+                      ),
+
+                      Text(
+                        provider
+                                .selectedAudioPath
+                                .isEmpty
+                            ? "No Audio Selected"
+                            : provider
+                                .selectedAudioPath,
+
+                        maxLines: 2,
+                        overflow:
+                            TextOverflow
+                                .ellipsis,
+                      ),
+
+                      const SizedBox(
+                        height: 20,
+                      ),
+
+                      SizedBox(
+                        width:
+                            double.infinity,
+                        height: 50,
+
+                        child:
+                            ElevatedButton(
+                          onPressed:
+                              () async {
+
+                            FilePickerResult?
+                                result =
+                                await FilePicker
+                                    .platform
+                                    .pickFiles(
+                              type:
+                                  FileType
+                                      .audio,
+                            );
+
+                            if (result !=
+                                null) {
+
+                              final path =
+                                  result
+                                      .files
+                                      .single
+                                      .path!;
+
+                              await provider
+                                  .setAudioPath(
+                                path,
+                              );
+                            }
+                          },
+
+                          child: const Text(
+                            "SELECT AUDIO",
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

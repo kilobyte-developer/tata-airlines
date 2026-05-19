@@ -72,6 +72,52 @@ class MainActivity : FlutterActivity() {
                 result.success(
                     "Service Started"
                 )
+
+            } else if (
+                call.method == "updateDelay"
+            ) {
+
+                val delay =
+                    call.arguments as Int
+
+                BluetoothForegroundService.delaySeconds =
+                    delay.toLong()
+
+                result.success(true)
+
+            } else if (
+                call.method == "updateSelectedDevice"
+            ) {
+
+                val device =
+                    call.arguments as String
+
+                BluetoothForegroundService.selectedDevice =
+                    device
+
+                result.success(true)
+
+            } else if (
+                call.method == "saveAudioPath"
+            ) {
+
+                val path =
+                    call.arguments as String
+
+                val prefs =
+                    getSharedPreferences(
+                        "TataAirlinesPrefs",
+                        MODE_PRIVATE
+                    )
+
+                prefs.edit()
+                    .putString(
+                        "audioPath",
+                        path
+                    )
+                    .apply()
+
+                result.success(true)
             }
         }
 

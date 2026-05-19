@@ -3,6 +3,7 @@ package com.example.tata_airlines
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
@@ -14,8 +15,16 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.widget.Toast
 
 class BluetoothForegroundService : Service() {
+
+    companion object {
+
+        var selectedDevice = ""
+
+        var delaySeconds = 5L
+    }
 
     private val channelId =
         "tata_airlines_service"
@@ -45,42 +54,38 @@ class BluetoothForegroundService : Service() {
                         device?.name
                             ?: "Unknown Device"
 
+                    if (deviceName != selectedDevice) {
+                        return
+                    }
+
                     val prefs =
                         getSharedPreferences(
-                            "FlutterSharedPreferences",
+                            "TataAirlinesPrefs",
                             MODE_PRIVATE
                         )
 
-                    val selectedDevice =
+                    val audioPath =
                         prefs.getString(
-                            "flutter.selectedDevice",
+                            "audioPath",
                             ""
-                        )
-
-                    val delaySeconds =
-                        prefs.getLong(
-                            "flutter.delaySeconds",
-                            5L
-                        )
-
-                    // Ignore other devices
-                    if (deviceName !=
-                        selectedDevice
-                    ) {
-                        return
-                    }
+                        ) ?: ""
 
                     Handler(
                         Looper.getMainLooper()
                     ).postDelayed({
 
-                        mediaPlayer =
-                            MediaPlayer.create(
-                                applicationContext,
-                                R.raw.welcome
+                        if (audioPath.isNotEmpty()) {
+
+                            mediaPlayer = MediaPlayer()
+
+                            mediaPlayer.setDataSource(
+                                audioPath
                             )
 
-                        mediaPlayer.start()
+                            mediaPlayer.prepare()
+
+                            mediaPlayer.start()
+                        }
 
                     }, delaySeconds * 1000)
                 }
@@ -89,6 +94,12 @@ class BluetoothForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+
+        Toast.makeText(
+            this,
+            "Tata Airlines Service Running",
+            Toast.LENGTH_SHORT
+        ).show()
 
         createNotificationChannel()
 
@@ -122,6 +133,54 @@ class BluetoothForegroundService : Service() {
         startForeground(
             1,
             notification
+        )
+    }
+
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int
+    ): Int {
+
+        return START_STICKY
+    }
+
+    override fun onTaskRemoved(
+        rootIntent: Intent?
+    ) {
+
+        val restartServiceIntent =
+            Intent(
+                applicationContext,
+                BluetoothForegroundService::class.java
+            )
+
+        restartServiceIntent.setPackage(
+            packageName
+        )
+
+        val restartPendingIntent =
+            PendingIntent.getService(
+                this,
+                1,
+                restartServiceIntent,
+                PendingIntent.FLAG_ONE_SHOT or
+                        PendingIntent.FLAG_IMMUTABLE
+            )
+
+        val alarmService =
+            getSystemService(
+                Context.ALARM_SERVICE
+            ) as android.app.AlarmManager
+
+        alarmService.set(
+            android.app.AlarmManager.ELAPSED_REALTIME,
+            android.os.SystemClock.elapsedRealtime() + 1000,
+            restartPendingIntent
+        )
+
+        super.onTaskRemoved(
+            rootIntent
         )
     }
 

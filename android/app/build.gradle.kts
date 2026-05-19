@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -7,33 +8,51 @@ android {
     namespace = "com.example.tata_airlines"
 
     compileSdk = 36
+
     ndkVersion = flutter.ndkVersion
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
     defaultConfig {
-        applicationId = "com.example.tata_airlines"
 
-        minSdk = flutter.minSdkVersion
+        applicationId =
+            "com.example.tata_airlines"
+
+        minSdk = 24
+
         targetSdk = 36
 
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionCode =
+            flutter.versionCode
+
+        versionName =
+            flutter.versionName
+    }
+
+    compileOptions {
+
+        sourceCompatibility =
+            JavaVersion.VERSION_17
+
+        targetCompatibility =
+            JavaVersion.VERSION_17
+    }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(
+                org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+            )
+        }
     }
 
     buildTypes {
-        release {
-            signingConfig = signingConfigs.getByName("debug")
-        }
-    }
-}
 
-kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        release {
+
+            signingConfig =
+                signingConfigs.getByName(
+                    "debug"
+                )
+        }
     }
 }
 
